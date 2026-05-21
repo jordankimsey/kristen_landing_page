@@ -12,6 +12,7 @@ import {
   Alert,
   Grid,
   IconButton,
+  InputAdornment,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
@@ -20,9 +21,11 @@ import { v4 as uuidv4 } from 'uuid';
 export default function AdRequestPage() {
   const [formState, setFormState] = useState({
     videoLinks: [{ id: uuidv4(), url: '' }],
+    company: '',
     details: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(false);
 
   const handleChange = (id: string, value: string) => {
@@ -50,6 +53,7 @@ export default function AdRequestPage() {
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
+    setIsLoading(true);
     try {
       const response = await fetch('/api/send', {
         method: 'POST',
@@ -60,15 +64,18 @@ export default function AdRequestPage() {
       });
 
       if (!response.ok) {
+        setIsLoading(false);
         setError(true);
         throw new Error(`Error: ${response.status}`);
       }
       const result = await response.json();
       console.log('Success:', result);
       setSubmitted(true);
+      setIsLoading(false);
     } catch {
       console.error('Something went wrong!');
       setSubmitted(true);
+      setIsLoading(false);
     }
   };
 
@@ -145,16 +152,28 @@ export default function AdRequestPage() {
                             required
                             size='medium'
                             helperText='Paste a TikTok, YouTube, or Instagram link'
+                            slotProps={
+                              index > 0
+                                ? {
+                                    input: {
+                                      endAdornment: (
+                                        <InputAdornment position='end'>
+                                          <IconButton
+                                            onClick={() =>
+                                              handleRemoveVideoLink(video.id)
+                                            }
+                                          >
+                                            <RemoveIcon />
+                                          </IconButton>
+                                        </InputAdornment>
+                                      ),
+                                    },
+                                  }
+                                : undefined
+                            }
                           />
                         </motion.div>
-                        {index > 0 && (
-                          <IconButton
-                            onClick={() => handleRemoveVideoLink(video.id)}
-                            sx={{ mb: 2, ml: 1 }}
-                          >
-                            <RemoveIcon />
-                          </IconButton>
-                        )}
+                  
                       </Grid>
                     ))}
                     <Button onClick={addVideoField} startIcon={<AddIcon />}>
@@ -162,6 +181,22 @@ export default function AdRequestPage() {
                     </Button>
                     {/* Details */}
                     <Grid size={{ xs: 12 }}>
+                      <TextField
+                        fullWidth
+                        sx={{ mb: 4 }}
+                        label='Company'
+                        name='company'
+                        type='text'
+                        value={formState.company}
+                        onChange={(e) =>
+                          setFormState((prev) => ({
+                            ...prev,
+                            company: e.target.value,
+                          }))
+                        }
+                        required
+                        size='medium'
+                      />
                       <TextField
                         fullWidth
                         label='Additional Details (Optional)'
@@ -184,6 +219,8 @@ export default function AdRequestPage() {
                         size='large'
                         type='submit'
                         onClick={handleSubmit}
+                        loading={isLoading}
+                        disabled={isLoading}
                         sx={{
                           py: 1.5,
                           borderRadius: 2,

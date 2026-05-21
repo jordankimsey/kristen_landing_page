@@ -13,11 +13,13 @@ import {
 type AdCodeRequestProps = {
   videoLinks: { id: string; url: string }[];
   details?: string;
+  company: string;
 };
 
 export const AdCodeRequestEmail = ({
-  videoLinks,
+  videoLinks = [],
   details,
+  company,
 }: AdCodeRequestProps) => (
   <Html>
     <Head />
@@ -27,6 +29,10 @@ export const AdCodeRequestEmail = ({
         <Text style={styles.subtext}>
           A business has submitted a request for ad codes. See details below:
         </Text>
+        <>
+          <Text style={styles.label}>Company:</Text>
+          <Text style={styles.details}>{company}</Text>
+        </>
         <Text style={styles.label}>
           {videoLinks.length > 1 ? 'Video Links:' : 'Video Link:'}
         </Text>
