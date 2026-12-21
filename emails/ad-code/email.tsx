@@ -8,10 +8,10 @@ import {
   Section,
   Text,
   Link,
-} from '@react-email/components';
+} from 'react-email';
 
 type AdCodeRequestProps = {
-  videoLinks: { id: string; url: string }[];
+  videoLinks: string[];
   details?: string;
   company: string;
 };
@@ -36,10 +36,10 @@ export const AdCodeRequestEmail = ({
         <Text style={styles.label}>
           {videoLinks.length > 1 ? 'Video Links:' : 'Video Link:'}
         </Text>
-        {videoLinks.map((video, index) => (
+        {videoLinks.map((url, index) => (
           <Section key={index} style={styles.card}>
-            <Link href={video.url} style={styles.link}>
-              {video.url}
+            <Link href={url} style={styles.link}>
+              {url}
             </Link>
           </Section>
         ))}

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
   Container,
@@ -15,8 +16,10 @@ import {
   InputAdornment,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { v4 as uuidv4 } from 'uuid';
+import { AD_CODE_LIMITS } from '../../src/adCodeLimits';
 
 export default function AdRequestPage() {
   const [formState, setFormState] = useState({
@@ -27,6 +30,9 @@ export default function AdRequestPage() {
   const [submitted, setSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
+
+  const isBlank = (value: string) => !value.trim();
 
   const handleChange = (id: string, value: string) => {
     setFormState((prev) => ({
@@ -53,7 +59,22 @@ export default function AdRequestPage() {
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
+    // The browser's `required` check accepts whitespace, so catch that here.
+    if (
+      formState.videoLinks.some((link) => isBlank(link.url)) ||
+      isBlank(formState.company) ||
+      isBlank(formState.details)
+    ) {
+      setShowErrors(true);
+      return;
+    }
     setIsLoading(true);
+    if (
+      formState.company === '' ||
+      formState.details === '' ||
+      formState.videoLinks.length === 0
+    )
+      return;
     try {
       const response = await fetch('/api/send', {
         method: 'POST',
@@ -99,28 +120,39 @@ export default function AdRequestPage() {
           <Card elevation={6} sx={{ borderRadius: 4 }}>
             <CardContent sx={{ p: { xs: 3, sm: 6 } }}>
               {/* Header */}
-              <Box textAlign='center' mb={5} px={5}>
-                <Typography variant='h4' fontWeight={600} gutterBottom>
+              <Box sx={{ textAlign: 'center', mb: 5, px: 5 }}>
+                <Typography variant='h4' sx={{ fontWeight: 600 }} gutterBottom>
                   Request Ad Code
                 </Typography>
-                <Typography variant='body1' color='text.secondary'>
+                <Typography variant='body1' sx={{ color: 'text.secondary' }}>
                   Paste the link to the video they want an ad code for and
-                  include any additional comments.
+                  include additional details.
                 </Typography>
               </Box>
               {}
               {/* Success State */}
               {submitted ? (
-                !error ? (
-                  <Alert severity='success' sx={{ textAlign: 'center' }}>
-                    Your request has been submitted. We’ll get back to you
-                    shortly.
-                  </Alert>
-                ) : (
-                  <Alert severity='error' sx={{ textAlign: 'center' }}>
-                    Something went wrong. Please try again.
-                  </Alert>
-                )
+                <>
+                  {!error ? (
+                    <Alert severity='success' sx={{ textAlign: 'center' }}>
+                      Your request has been submitted. We’ll get back to you
+                      shortly.
+                    </Alert>
+                  ) : (
+                    <Alert severity='error' sx={{ textAlign: 'center' }}>
+                      Something went wrong. Please try again.
+                    </Alert>
+                  )}
+                  <Box sx={{ mt: 3, textAlign: 'center' }}>
+                    <Button
+                      component={Link}
+                      href='/links'
+                      startIcon={<ArrowBackIcon />}
+                    >
+                      Back to links
+                    </Button>
+                  </Box>
+                </>
               ) : (
                 <Box component='form' onSubmit={handleSubmit}>
                   <Grid container spacing={3}>
@@ -173,10 +205,15 @@ export default function AdRequestPage() {
                             }
                           />
                         </motion.div>
-                  
                       </Grid>
                     ))}
-                    <Button onClick={addVideoField} startIcon={<AddIcon />}>
+                    <Button
+                      onClick={addVideoField}
+                      startIcon={<AddIcon />}
+                      disabled={
+                        formState.videoLinks.length >= AD_CODE_LIMITS.videoLinks
+                      }
+                    >
                       Add Link
                     </Button>
                     {/* Details */}
@@ -186,6 +223,9 @@ export default function AdRequestPage() {
                         sx={{ mb: 4 }}
                         label='Company'
                         name='company'
+                        slotProps={{
+                          htmlInput: { maxLength: AD_CODE_LIMITS.company },
+                        }}
                         type='text'
                         value={formState.company}
                         onChange={(e) =>
@@ -195,12 +235,21 @@ export default function AdRequestPage() {
                           }))
                         }
                         required
+                        error={showErrors && isBlank(formState.company)}
+                        helperText={
+                          showErrors && isBlank(formState.company)
+                            ? 'Company is required'
+                            : undefined
+                        }
                         size='medium'
                       />
                       <TextField
                         fullWidth
-                        label='Additional Details (Optional)'
+                        label='Additional Details'
                         name='details'
+                        slotProps={{
+                          htmlInput: { maxLength: AD_CODE_LIMITS.details },
+                        }}
                         multiline
                         rows={5}
                         value={formState.details}
@@ -210,6 +259,13 @@ export default function AdRequestPage() {
                             details: e.target.value,
                           }))
                         }
+                        required
+                        error={showErrors && isBlank(formState.details)}
+                        helperText={
+                          showErrors && isBlank(formState.details)
+                            ? 'Additional details are required'
+                            : undefined
+                        }
                       />
                     </Grid>
                     <Grid size={{ xs: 12, md: 6 }} sx={{ mx: 'auto' }}>
@@ -218,7 +274,6 @@ export default function AdRequestPage() {
                         variant='contained'
                         size='large'
                         type='submit'
-                        onClick={handleSubmit}
                         loading={isLoading}
                         disabled={isLoading}
                         sx={{
@@ -239,10 +294,12 @@ export default function AdRequestPage() {
           {/* Footer */}
           <Typography
             variant='caption'
-            display='block'
-            textAlign='center'
-            color='text.secondary'
-            mt={3}
+            sx={{
+              display: 'block',
+              textAlign: 'center',
+              color: 'text.secondary',
+              mt: 3,
+            }}
           >
             © {new Date().getFullYear()} Kristen Kimsey
           </Typography>

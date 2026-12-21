@@ -5,7 +5,6 @@ import {
   documentGetInitialProps,
 } from '@mui/material-nextjs/v16-pagesRouter';
 import theme, { roboto } from '../theme';
-import { emotionCache } from '../src/createEmotionCache';
 
 export default function MyDocument(props: DocumentProps & DocumentHeadTagsProps) {
   return (
@@ -26,8 +25,6 @@ export default function MyDocument(props: DocumentProps & DocumentHeadTagsProps)
 }
 
 MyDocument.getInitialProps = async (ctx: DocumentContext) => {
-  const finalProps = await documentGetInitialProps(ctx, {
-    emotionCache,
-  });
+  const finalProps = await documentGetInitialProps(ctx);
   return finalProps;
 };
