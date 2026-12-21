@@ -99,11 +99,11 @@ export default function AdRequestPage() {
           <Card elevation={6} sx={{ borderRadius: 4 }}>
             <CardContent sx={{ p: { xs: 3, sm: 6 } }}>
               {/* Header */}
-              <Box textAlign='center' mb={5} px={5}>
-                <Typography variant='h4' fontWeight={600} gutterBottom>
+              <Box sx={{ textAlign: 'center', mb: 5, px: 5 }}>
+                <Typography variant='h4' sx={{ fontWeight: 600 }} gutterBottom>
                   Request Ad Code
                 </Typography>
-                <Typography variant='body1' color='text.secondary'>
+                <Typography variant='body1' sx={{ color: 'text.secondary' }}>
                   Paste the link to the video they want an ad code for and
                   include any additional comments.
                 </Typography>
@@ -239,10 +239,12 @@ export default function AdRequestPage() {
           {/* Footer */}
           <Typography
             variant='caption'
-            display='block'
-            textAlign='center'
-            color='text.secondary'
-            mt={3}
+            sx={{
+              display: 'block',
+              textAlign: 'center',
+              color: 'text.secondary',
+              mt: 3,
+            }}
           >
             © {new Date().getFullYear()} Kristen Kimsey
           </Typography>
