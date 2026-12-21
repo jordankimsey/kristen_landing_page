@@ -19,6 +19,7 @@ import AddIcon from '@mui/icons-material/Add';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import RemoveIcon from '@mui/icons-material/Remove';
 import { v4 as uuidv4 } from 'uuid';
+import { AD_CODE_LIMITS } from '../../src/adCodeLimits';
 
 export default function AdRequestPage() {
   const [formState, setFormState] = useState({
@@ -206,7 +207,13 @@ export default function AdRequestPage() {
                         </motion.div>
                       </Grid>
                     ))}
-                    <Button onClick={addVideoField} startIcon={<AddIcon />}>
+                    <Button
+                      onClick={addVideoField}
+                      startIcon={<AddIcon />}
+                      disabled={
+                        formState.videoLinks.length >= AD_CODE_LIMITS.videoLinks
+                      }
+                    >
                       Add Link
                     </Button>
                     {/* Details */}
@@ -216,6 +223,9 @@ export default function AdRequestPage() {
                         sx={{ mb: 4 }}
                         label='Company'
                         name='company'
+                        slotProps={{
+                          htmlInput: { maxLength: AD_CODE_LIMITS.company },
+                        }}
                         type='text'
                         value={formState.company}
                         onChange={(e) =>
@@ -237,6 +247,9 @@ export default function AdRequestPage() {
                         fullWidth
                         label='Additional Details'
                         name='details'
+                        slotProps={{
+                          htmlInput: { maxLength: AD_CODE_LIMITS.details },
+                        }}
                         multiline
                         rows={5}
                         value={formState.details}
